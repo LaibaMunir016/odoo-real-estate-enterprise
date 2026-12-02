@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="estate_property_offer_view_list" model="ir.ui.view">
         <field name="name">estate.property.offer.list</field>
@@ -7,6 +8,17 @@
                 <field name="price"/>
                 <field name="property_id"/>
                 <field name="partner_id"/>
+                <button name="action_accept"
+                        type="object"
+                        title="Accept"
+                        icon="fa-check"
+                        invisible="status"/>
+                <button name="action_refuse"
+                        type="object"
+                        title="Refuse"
+                        icon="fa-times"
+                        invisible="status"/>
+                <field name="status" readonly="1"/>
             </list>
         </field>
     </record>
@@ -21,6 +33,7 @@
                         <field name="price"/>
                         <field name="property_id"/>
                         <field name="partner_id"/>
+                        <field name="status" readonly="1"/>
                     </group>
                 </sheet>
             </form>
