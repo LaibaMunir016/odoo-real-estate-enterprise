@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Module Category -->
+    <record id="module_category_real_estate" model="ir.module.category">
+        <field name="name">Real Estate</field>
+        <field name="description">Manage real estate properties, offers, and sales.</field>
+        <field name="sequence">15</field>
+    </record>
+
+    <!-- Odoo 19 Privilege Container -->
+    <record id="privilege_real_estate" model="res.groups.privilege">
+        <field name="name">Real Estate</field>
+        <field name="category_id" ref="module_category_real_estate"/>
+        <field name="sequence">15</field>
+    </record>
+
+    <!-- Agent Group -->
+    <record id="group_estate_user" model="res.groups">
+        <field name="name">Agent</field>
+        <field name="privilege_id" ref="privilege_real_estate"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Manager Group (inherits Agent permissions) -->
+    <record id="group_estate_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="privilege_real_estate"/>
+        <field name="implied_ids" eval="[(4, ref('group_estate_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Row-Level Security: Agents can only modify/delete their own properties -->
+    <record id="estate_property_agent_rule" model="ir.rule">
+        <field name="name">Agent: Modify Own Properties Only</field>
+        <field name="model_id" ref="model_estate_property"/>
+        <field name="groups" eval="[(4, ref('group_estate_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">['|', ('salesperson_id', '=', user.id), ('salesperson_id', '=', False)]</field>
+    </record>
+
+    <!-- Row-Level Security: Managers have full access to all properties -->
+    <record id="estate_property_manager_rule" model="ir.rule">
+        <field name="name">Manager: Full Access to All Properties</field>
+        <field name="model_id" ref="model_estate_property"/>
+        <field name="groups" eval="[(4, ref('group_estate_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

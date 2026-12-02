@@ -44,7 +44,24 @@ class EstateProperty(models.Model):
 
     invoice_ids = fields.One2many('account.move', 'property_id', string='Invoices')
     invoice_count = fields.Integer(compute='_compute_invoice_count')
-
+    cancel_reason = fields.Selection(
+        selection=[
+            ('buyer_backed_out', 'Buyer Withdrew'),
+            ('financing_failed', 'Financing / Mortgage Rejected'),
+            ('owner_changed_mind', 'Owner Removed Listing'),
+            ('legal_issue', 'Title / Legal Discrepancy'),
+            ('other', 'Other'),
+        ],
+        string='Cancellation Reason',
+        readonly=True,
+        copy=False,
+        tracking=True,
+    )
+    cancel_notes = fields.Text(
+        string='Cancellation Details',
+        readonly=True,
+        copy=False,
+    )
     @api.depends('invoice_ids')
     def _compute_invoice_count(self):
         for record in self:
@@ -103,10 +120,17 @@ class EstateProperty(models.Model):
         return action
 
     def cancel_property(self):
-        for record in self:
-            if record.state == 'sold':
-                raise UserError('Sold properties cannot be cancelled.')
-            record.state = 'cancelled'
+        self.ensure_one()
+        if self.state == 'sold':
+            raise UserError('Sold properties cannot be cancelled.')
+        return {
+            'name': 'Cancel Property',
+            'type': 'ir.actions.act_window',
+            'res_model': 'estate.property.cancel.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_property_id': self.id},
+        }
 
     _check_expected_price = models.Constraint(
         'CHECK(expected_price > 0)',

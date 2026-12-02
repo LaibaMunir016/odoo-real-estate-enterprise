@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate_property_cancel_wizard_view_form" model="ir.ui.view">
+        <field name="name">estate.property.cancel.wizard.form</field>
+        <field name="model">estate.property.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel Property Listing">
+                <group>
+                    <field name="property_id"/>
+                    <field name="reason_category"/>
+                    <field name="notes" placeholder="Provide details on why this listing is being cancelled..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_cancel"
+                            string="Confirm Cancellation"
+                            type="object"
+                            class="btn-danger"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -51,6 +51,10 @@
                         <field name="expected_price"/>
                         <field name="selling_price"/>
                     </group>
+                    <group string="Cancellation Details" invisible="state != 'cancelled'">
+                        <field name="cancel_reason"/>
+                        <field name="cancel_notes"/>
+                    </group>
                     <notebook>
                         <page string="Description">
                             <group>
